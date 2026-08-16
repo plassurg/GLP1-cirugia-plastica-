@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matriz de literatura · GLP-1 y cirugía estética</title>
+<style>
+  :root{
+    --paper:#EEF1F2;
+    --card:#FBFCFC;
+    --ink:#13222A;
+    --ink-soft:#4A5A62;
+    --line:#D3DADD;
+    --petrol:#0E5C63;
+    --petrol-soft:#2C8A86;
+    --amber:#A85D07;
+    --amber-bg:#FBF1E2;
+    --amber-line:#E7C99B;
+    --teal-bg:#E7F0EF;
+    --teal-line:#B7D5D2;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--paper);color:var(--ink);font-family:var(--sans);
+    line-height:1.5;font-size:16px;padding:0 0 64px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  /* header */
+  header{padding:44px 0 28px;border-bottom:2px solid var(--ink)}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--petrol);font-weight:600;margin-bottom:16px}
+  h1{font-size:clamp(26px,5.4vw,40px);line-height:1.08;font-weight:700;
+    letter-spacing:-.02em;max-width:20ch}
+  .lede{margin-top:16px;font-size:clamp(15px,2.4vw,17px);color:var(--ink-soft);max-width:62ch}
+  .lede b{color:var(--ink);font-weight:600}
+  .meta{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px 26px;
+    font-family:var(--mono);font-size:12px;color:var(--ink-soft);letter-spacing:.02em}
+  .meta span b{color:var(--ink);font-weight:600}
+
+  /* legend + controls */
+  .bar{position:sticky;top:0;z-index:20;background:rgba(238,241,242,.94);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+    padding:12px 0;margin-bottom:8px}
+  .bar-inner{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .chip{font-family:var(--mono);font-size:12px;letter-spacing:.03em;
+    padding:6px 12px;border:1px solid var(--line);border-radius:2px;
+    background:var(--card);color:var(--ink-soft);cursor:pointer;
+    transition:background .15s,color .15s,border-color .15s;white-space:nowrap}
+  .chip:hover{border-color:var(--petrol)}
+  .chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chip.gapsonly[aria-pressed="true"]{background:var(--amber);border-color:var(--amber)}
+  .spacer{flex:1 1 auto;min-width:8px}
+
+  /* axis section */
+  .axis{margin-top:38px}
+  .axis-head{display:flex;gap:16px;align-items:baseline;
+    padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:20px}
+  .axis-num{font-family:var(--mono);font-size:13px;font-weight:600;
+    color:var(--petrol);letter-spacing:.05em;flex:none;padding-top:3px}
+  .axis-title{font-size:clamp(18px,3.2vw,22px);font-weight:700;letter-spacing:-.01em}
+  .axis-frame{font-size:14px;color:var(--ink-soft);margin-top:3px;max-width:64ch}
+
+  /* article card */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:4px;
+    padding:18px 18px 16px;margin-bottom:14px}
+  .card-top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;
+    margin-bottom:14px}
+  .cite{font-size:15.5px;font-weight:600;letter-spacing:-.01em;flex:1 1 260px}
+  .cite .src{display:block;font-family:var(--mono);font-size:11.5px;font-weight:400;
+    color:var(--ink-soft);margin-top:4px;letter-spacing:.02em}
+  .ev{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.06em;
+    text-transform:uppercase;padding:4px 9px;border-radius:2px;white-space:nowrap;flex:none}
+  .ev.obs{background:#E4EEF0;color:#0E5C63}       /* cohorte/observacional */
+  .ev.rev{background:#EAECEE;color:#3C4A52}        /* revisión/experto */
+  .ev.gui{background:#F3EAD6;color:#8A6414}        /* consenso/guía */
+  .ev.bas{background:#ECE7F1;color:#5B4A7A}        /* experimental/básico */
+  .doi{font-family:var(--mono);font-size:11.5px;color:var(--petrol);
+    text-decoration:none;border-bottom:1px solid var(--teal-line);flex:none;
+    padding-top:2px}
+  .doi:hover{color:var(--petrol-soft)}
+
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .panel{border-left:3px solid;padding:11px 13px;border-radius:0 3px 3px 0}
+  .panel .lab{font-family:var(--mono);font-size:11px;font-weight:600;
+    letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;display:block}
+  .panel p{font-size:14.5px;color:var(--ink)}
+  .p-aporta{background:var(--teal-bg);border-color:var(--petrol)}
+  .p-aporta .lab{color:var(--petrol)}
+  .p-vacio{background:var(--amber-bg);border-color:var(--amber)}
+  .p-vacio .lab{color:var(--amber)}
+
+  /* gaps-only mode dims the "aporta" panel */
+  body.gapsonly .p-aporta{opacity:.28;filter:grayscale(.4)}
+
+  /* synthesis footer */
+  .synth{margin-top:44px;background:var(--ink);color:#E7ECEE;
+    border-radius:6px;padding:28px 26px}
+  .synth .eyebrow{color:#7FBFBB}
+  .synth h2{font-size:20px;font-weight:700;margin-bottom:12px;color:#fff;letter-spacing:-.01em}
+  .synth p{font-size:15px;color:#C3CDD1;max-width:70ch;margin-bottom:10px}
+  .synth p b{color:#fff;font-weight:600}
+  .synth .rail{border-left:3px solid var(--amber);padding-left:14px;margin-top:16px}
+  .attrib{margin-top:24px;font-family:var(--mono);font-size:11.5px;color:#8FA0A6;
+    letter-spacing:.02em;line-height:1.7}
+
+  @media(max-width:640px){
+    .panels{grid-template-columns:1fr}
+    header{padding:32px 0 22px}
+    .axis-head{gap:12px}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Matriz de literatura · Fase 0</div>
+  <h1>GLP-1 y cirugía estética: 23 artículos, 5 ejes</h1>
+  <p class="lede">Mapa de la evidencia que alimenta el protocolo perioperatorio. Cada ficha declara <b>qué aporta</b> y —lo decisivo— <b>qué no cubre</b>. La columna ámbar es el terreno libre: donde no hay evidencia, hay oportunidad de instrumento.</p>
+  <div class="meta">
+    <span><b>23</b> artículos</span>
+    <span><b>5</b> ejes temáticos</span>
+    <span>Ventana <b>2023–2026</b> (mecanístico desde 2024)</span>
+    <span>Fuente: <b>PubMed</b></span>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="bar-inner">
+    <button class="chip" data-filter="all" aria-pressed="true">Todos</button>
+    <button class="chip" data-filter="a1" aria-pressed="false">01 · Contorno</button>
+    <button class="chip" data-filter="a2" aria-pressed="false">02 · Gástrico</button>
+    <button class="chip" data-filter="a3" aria-pressed="false">03 · Periop.</button>
+    <button class="chip" data-filter="a4" aria-pressed="false">04 · Piel</button>
+    <button class="chip" data-filter="a5" aria-pressed="false">05 · Sarcopenia</button>
+    <span class="spacer"></span>
+    <button class="chip gapsonly" id="gapsBtn" aria-pressed="false">▸ Resaltar solo vacíos</button>
+  </div>
+</div>
+
+<!-- EJE 1 -->
+<section class="axis" data-axis="a1">
+  <div class="axis-head">
+    <div class="axis-num">EJE 01</div>
+    <div>
+      <div class="axis-title">Cirugía estética / contorno corporal</div>
+      <div class="axis-frame">Demanda, patrones de derivación y resultados perioperatorios en el paciente post-GLP-1.</div>
+    </div>
+  </div>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Toms JA, et al. Prevalence Patterns of Body Contouring Procedures Among Injectable GLP-1 Receptor Agonist Users.<span class="src">Aesthet Surg J. 2024;44(10):1072-9 · Retrospectivo (base PearlDiver)</span></div>
+      <span class="ev obs">Nivel III</span>
+      <a class="doi" href="https://doi.org/10.1093/asj/sjae085" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Primer vínculo dosis-dependiente entre uso de GLP-1 y aumento de cirugías de contorno (2011–2022).</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>Correlación, no causalidad. No evalúa complicaciones, resultados ni manejo perioperatorio.</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Albanese R, et al. GLP-1 Agonists in Aesthetic Surgery: Implications for Perioperative Outcomes and Body Contouring.<span class="src">Aesthetic Plast Surg. 2025;49(17):4910-6 · Cohorte (N=21)</span></div>
+      <span class="ev obs">Nivel III</span>
+      <a class="doi" href="https://doi.org/10.1007/s00266-025-05015-3" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Primer comparativo de resultados en lipoabdominoplastia 360°: sin ↑ de complicaciones mayores; tendencia a más hiperpigmentación y equimosis.</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>Muestra pequeña, subpotenciada. Sin protocolo perioperatorio; no mide nutrición ni masa magra.</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Abbott EN, et al. Post-weight Loss Body Contouring Surgery: Complication Rates Across Weight-Loss Modalities.<span class="src">Aesthet Surg J. 2026 · Cohorte retrospectiva (N=1002)</span></div>
+      <span class="ev obs">Nivel III</span>
+      <a class="doi" href="https://doi.org/10.1093/asj/sjag049" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Serie más grande a la fecha: la modalidad de pérdida de peso no modifica complicaciones; IMC quirúrgico y diabetes son los predictores.</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>No aísla el efecto fisiológico del GLP-1. Sin fase intra/postoperatoria protocolizada; retrospectivo.</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Mehta M, et al. Nutritional Challenges in Post-Massive Weight Loss Body Contouring: Guidance on GLP-1 Agonists and Sleeve Gastrectomy.<span class="src">Plast Reconstr Surg. 2025 · Revisión / guía práctica</span></div>
+      <span class="ev rev">Nivel V</span>
+      <a class="doi" href="https://doi.org/10.1097/PRS.0000000000012672" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Operacionaliza la nutrición (proteína 60–120 g/día, prealbúmina) en el paciente post-pérdida masiva con GLP-1. Vínculo proteína ↔ colágeno/cicatrización.</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>Eje nutricional aislado. No integra el riesgo anestésico ni un algoritmo perioperatorio completo.</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Rahimpour A, et al. The GLP-1 Receptor Agonist Era and Its Influence on Body-Contouring Referrals After Weight Loss.<span class="src">Plast Reconstr Surg Glob Open. 2026;14(3):e7620 · Retrospectivo (N=134)</span></div>
+      <span class="ev obs">Nivel IV</span>
+      <a class="doi" href="https://doi.org/10.1097/GOX.0000000000007620" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Documenta tendencia creciente de derivaciones asociadas a GLP-1 (contexto de demanda regional).</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>Solo patrones de derivación. Nada sobre seguridad, técnica ni resultados.</p></div>
+    </div>
+  </article>
+</section>
+
+<!-- EJE 2 -->
+<section class="axis" data-axis="a2">
+  <div class="axis-head">
+    <div class="axis-num">EJE 02</div>
+    <div>
+      <div class="axis-title">Vaciamiento gástrico, aspiración y anestesia</div>
+      <div class="axis-frame">El riesgo perioperatorio directo más citado. La señal es sólida en mecanismo, ambigua en desenlace duro.</div>
+    </div>
+  </div>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Chang MG, et al. A Scoping Review of GLP-1 RAs: Increased Gastric Contents, Regurgitation, and Aspiration?<span class="src">J Clin Med. 2024;13(21):6336 · Scoping review (24 estudios)</span></div>
+      <span class="ev obs">Nivel III</span>
+      <a class="doi" href="https://doi.org/10.3390/jcm13216336" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Hallazgo pivote: ↑ contenido gástrico residual (19–56% vs 5–20%) pero SIN ↑ significativo de eventos de aspiración. Señala confusores.</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>No específico a cirugía estética. Alta heterogeneidad; sin traducción a conducta del cirujano.</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Milder DA, et al. GLP-1 RAs: Clinical Pharmacology and Implications for Peri-operative Practice.<span class="src">Anaesthesia. 2024;79(7):735-47 · Revisión narrativa</span></div>
+      <span class="ev rev">Nivel V</span>
+      <a class="doi" href="https://doi.org/10.1111/anae.16306" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Base farmacológica perioperatoria; sugiere suspender ≥3 vidas medias en uso por control de peso.</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>Escrita para el anestesiólogo. Nada de contorno, nutrición ni cicatrización.</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Shankar A, et al. GLP-1 RAs and Delayed Gastric Emptying: Implications for Interventions and Surgery.<span class="src">Cardiovasc Endocrinol Metab. 2024;14(1):e00321 · Revisión</span></div>
+      <span class="ev rev">Nivel V</span>
+      <a class="doi" href="https://doi.org/10.1097/XCE.0000000000000321" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Añade la absorción alterada de otros fármacos por el vaciamiento retardado.</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>Foco cardiaco/intervencionista. No quirúrgico-estético.</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Klein SR, Hobai IA. Semaglutide, Delayed Gastric Emptying, and Intraoperative Pulmonary Aspiration: A Case Report.<span class="src">Can J Anaesth. 2023;70(8):1394-6 · Reporte de caso</span></div>
+      <span class="ev rev">Nivel V</span>
+      <a class="doi" href="https://doi.org/10.1007/s12630-023-02440-3" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Caso índice: aspiración pese a 18 h de ayuno. Referencia clínica ineludible del riesgo.</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>n=1, en endoscopia (no cirugía estética). No generalizable por sí solo.</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Fujino E, et al. Anesthesia Considerations for a Patient on Semaglutide and Delayed Gastric Emptying.<span class="src">Cureus. 2023;15(7):e42153 · Reporte de caso</span></div>
+      <span class="ev rev">Nivel V</span>
+      <a class="doi" href="https://doi.org/10.7759/cureus.42153" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Residuo gástrico pese a cumplir ayuno ASA; refuerza la alerta preoperatoria.</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>n=1; sin protocolo estructurado ni población quirúrgica estética.</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Wu F, et al. GLP-1 Receptor Agonist Tachyphylaxis and Perioperative Recommendations.<span class="src">Br J Anaesth. 2024;133(2):437-8 · Carta científica</span></div>
+      <span class="ev rev">Nivel V</span>
+      <a class="doi" href="https://doi.org/10.1016/j.bja.2024.04.049" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Matiz clave de <i>timing</i>: la taquifilaxia atenúa el efecto de vaciamiento con el tiempo de uso.</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>Carta breve; concepto no operacionalizado en conducta perioperatoria.</p></div>
+    </div>
+  </article>
+</section>
+
+<!-- EJE 3 -->
+<section class="axis" data-axis="a3">
+  <div class="axis-head">
+    <div class="axis-num">EJE 03</div>
+    <div>
+      <div class="axis-title">Manejo perioperatorio y guías de consenso</div>
+      <div class="axis-frame">Existen guías robustas —pero escritas desde y para la anestesiología general, no traducidas al acto quirúrgico estético.</div>
+    </div>
+  </div>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">El-Boghdadly K, et al. Elective Peri-operative Management of Adults Taking GLP-1 RAs, GIP Agonists and SGLT-2 Inhibitors: Multidisciplinary Consensus.<span class="src">Anaesthesia. 2025;80(4):412-24 · Consenso Delphi (guía)</span></div>
+      <span class="ev gui">Consenso</span>
+      <a class="doi" href="https://doi.org/10.1111/anae.16541" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Referencia de mayor peso: consenso británico multidisciplinario. Continuar el GLP-1 + estratificar riesgo + mitigar aspiración (frente a suspensión rutinaria).</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>No específico a estética. No aborda nutrición ni cicatrización; dirigido al equipo perioperatorio general.</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Li XY, et al. Perioperative Management of Patients on GLP-1 RAs: Risks, Recommendations, and Future Directions.<span class="src">J Clin Anesth. 2025;104:111871 · Revisión narrativa</span></div>
+      <span class="ev rev">Nivel V</span>
+      <a class="doi" href="https://doi.org/10.1016/j.jclinane.2025.111871" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Concreta la redundancia: ecografía gástrica preanestésica e inducción de secuencia rápida; tratar como "estómago lleno".</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>Anestésico-céntrica. Sin el marco integrado desde la óptica del cirujano.</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Mizubuti GB, et al. Perioperative Management of Patients on GLP-1 Receptor Agonists.<span class="src">Curr Opin Anaesthesiol. 2024;37(3):323-33 · Revisión</span></div>
+      <span class="ev rev">Nivel V</span>
+      <a class="doi" href="https://doi.org/10.1097/ACO.0000000000001348" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Síntesis de las guías de sociedades (ASA) y de los vacíos en cesación/ayuno por agente.</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>No traduce las guías a acción quirúrgica concreta; enfoque general.</p></div>
+    </div>
+  </article>
+</section>
+
+<!-- EJE 4 -->
+<section class="axis" data-axis="a4">
+  <div class="axis-head">
+    <div class="axis-num">EJE 04</div>
+    <div>
+      <div class="axis-title">Cicatrización, piel y dermatología</div>
+      <div class="axis-frame">Señal mecanística prometedora (pro-cicatrización) junto a un costo estético conocido: laxitud y pérdida de volumen.</div>
+    </div>
+  </div>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Zhang Q, et al. Liraglutide Promotes Diabetic Wound Healing via Myo1c/Dock5.<span class="src">Adv Sci. 2024;11(39):e2405987 · Experimental (modelo murino)</span></div>
+      <span class="ev bas">Básico</span>
+      <a class="doi" href="https://doi.org/10.1002/advs.202405987" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Mecanismo: la liraglutida mejora reepitelización, depósito de colágeno y remodelación de matriz (vía Myo1c/Dock5).</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>Modelo animal/diabético. Sin traslación a herida quirúrgica electiva humana.</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Persson C, et al. A Closer Look at the Dermatological Profile of GLP-1 Agonists.<span class="src">Diseases. 2025;13(5):127 · Revisión sistemática (51 estudios)</span></div>
+      <span class="ev obs">Nivel III</span>
+      <a class="doi" href="https://doi.org/10.3390/diseases13050127" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Mapa completo de efectos cutáneos: adversos (reacciones, pénfigo) y beneficiosos (cicatrización, antiinflamación). Nombra el "Ozempic face".</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>Dermatología general. No perioperatorio quirúrgico.</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Patino W, et al. A Review of Glucagon-like Peptide-1 in Dermatology.<span class="src">J Clin Aesthet Dermatol. 2025;18(3):42-50 · Revisión</span></div>
+      <span class="ev rev">Nivel V</span>
+      <a class="doi" href="https://pubmed.ncbi.nlm.nih.gov/40135183/" target="_blank" rel="noopener">PMID ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Refuerza los efectos antiinflamatorios y de mejora de cicatrización, independientes del control glucémico.</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>Limitada a reportes de caso y estudios pequeños; no quirúrgica. Sin DOI (referencia por PMID).</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Haykal D, et al. The Role of GLP-1 Agonists in Esthetic Medicine: Impact of Semaglutide on Body Contouring and Skin Health.<span class="src">J Cosmet Dermatol. 2024;24(2):e16716 · Comentario / revisión</span></div>
+      <span class="ev rev">Nivel V</span>
+      <a class="doi" href="https://doi.org/10.1111/jocd.16716" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Cataloga las consecuencias estéticas —pérdida de volumen facial, laxitud, irregularidades de contorno— y sus modalidades de manejo.</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>Enfoque no quirúrgico (rellenos, dispositivos de energía). Sin protocolo perioperatorio.</p></div>
+    </div>
+  </article>
+</section>
+
+<!-- EJE 5 -->
+<section class="axis" data-axis="a5">
+  <div class="axis-head">
+    <div class="axis-num">EJE 05</div>
+    <div>
+      <div class="axis-title">Sarcopenia, masa muscular y composición corporal</div>
+      <div class="axis-frame">La consecuencia sistémica más subestimada por el cirujano: hasta un cuarto del peso perdido es masa magra.</div>
+    </div>
+  </div>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Locatelli JC, et al. Incretin-Based Weight Loss Pharmacotherapy: Can Resistance Exercise Optimize Body Composition?<span class="src">Diabetes Care. 2024;47(10):1718-30 · Revisión narrativa</span></div>
+      <span class="ev rev">Nivel V</span>
+      <a class="doi" href="https://doi.org/10.2337/dci23-0100" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Cuantifica la pérdida de masa magra (~10% / ~6 kg, comparable a una década de envejecimiento) y propone el ejercicio de resistencia como adyuvante.</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>Enfoque metabólico/deportivo. No conecta con desenlaces quirúrgicos.</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Stefanakis K, et al. Impact of Weight Loss on Fat-Free Mass, Muscle, Bone and Hematopoiesis.<span class="src">Metabolism. 2024;161:156057 · Revisión</span></div>
+      <span class="ev rev">Nivel V</span>
+      <a class="doi" href="https://doi.org/10.1016/j.metabol.2024.156057" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>>25% del peso perdido proviene de masa libre de grasa; riesgo de obesidad sarcopénica. Reseña fármacos que preservan músculo.</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>Sin dimensión perioperatoria ni traslación al contorno corporal.</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Argyrakopoulou G, et al. The Effect of Obesity Pharmacotherapy on Body Composition, Including Muscle Mass.<span class="src">Int J Obes. 2024;49(3):381-7 · Revisión</span></div>
+      <span class="ev rev">Nivel V</span>
+      <a class="doi" href="https://doi.org/10.1038/s41366-024-01533-3" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Revisa el efecto de la farmacoterapia sobre composición corporal y músculo, con matices por fármaco.</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>General; sin aplicación quirúrgica ni ventana perioperatoria.</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Dubin RL, et al. GLP-1 RA-Based Agents and Weight Loss Composition: Filling the Gaps.<span class="src">Diabetes Obes Metab. 2024;26(12):5503-18 · Revisión (28 ensayos, DXA)</span></div>
+      <span class="ev obs">Nivel III</span>
+      <a class="doi" href="https://doi.org/10.1111/dom.15913" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Cifra el rango: 20–40% del peso perdido es masa libre de grasa en la mayoría de ensayos. Discute límites de DXA.</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>Metodológico/composición. Sin ventana perioperatoria ni funcional.</p></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-top">
+      <div class="cite">Henney AE, et al. Obesity Pharmacotherapy in Older Adults: A Narrative Review.<span class="src">Int J Obes. 2024;49(3):369-80 · Revisión narrativa</span></div>
+      <span class="ev rev">Nivel V</span>
+      <a class="doi" href="https://doi.org/10.1038/s41366-024-01529-z" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="panels">
+      <div class="panel p-aporta"><span class="lab">Aporta</span><p>Balance sarcopenia/beneficio en el adulto mayor —relevante para la población >50 años del paciente estético.</p></div>
+      <div class="panel p-vacio"><span class="lab">No cubre</span><p>Geriátrico-metabólico. No quirúrgico.</p></div>
+    </div>
+  </article>
+</section>
+
+<!-- SYNTHESIS -->
+<section class="synth">
+  <div class="eyebrow">Lectura transversal</div>
+  <h2>El vacío es el mismo en los cinco ejes</h2>
+  <p>La evidencia está madura en <b>mecanismo</b> y en <b>demanda</b>, pero fragmentada: cada eje vive en su propia disciplina —anestesiología, dermatología, endocrinología, metabolismo. Ninguna ficha cruza la columna ámbar hacia un <b>instrumento de uso quirúrgico</b>.</p>
+  <p>El riesgo dominante para cirugía plástica no es un exceso de complicaciones mayores atribuible al fármaco, sino dos ejes <b>indirectos</b> que hoy nadie integra: el gástrico/anestésico y el nutricional/sarcopénico que compromete la cicatrización.</p>
+  <div class="rail">
+    <p style="margin-bottom:0"><b>Terreno libre confirmado:</b> un protocolo perioperatorio por fases, dirigido al cirujano, que traduzca e integre los cinco ejes. Consolidar y traducir —no revisar.</p>
+  </div>
+  <div class="attrib">
+    Bibliografía obtenida de PubMed. Cada ficha enlaza su DOI (o PMID cuando no hay DOI) a la fuente original.<br>
+    Niveles de evidencia orientativos (escala terapéutica/riesgo); las revisiones y el consenso se etiquetan por tipo. Ventana 2023–2026 · Matriz Fase 0.
+  </div>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip[data-filter]'));
+  var axes = Array.prototype.slice.call(document.querySelectorAll('.axis'));
+  chips.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      chips.forEach(function(c){c.setAttribute('aria-pressed','false')});
+      btn.setAttribute('aria-pressed','true');
+      var f = btn.getAttribute('data-filter');
+      axes.forEach(function(ax){
+        ax.style.display = (f==='all' || ax.getAttribute('data-axis')===f) ? '' : 'none';
+      });
+    });
+  });
+  var gaps = document.getElementById('gapsBtn');
+  gaps.addEventListener('click', function(){
+    var on = gaps.getAttribute('aria-pressed')==='true';
+    gaps.setAttribute('aria-pressed', on ? 'false':'true');
+    document.body.classList.toggle('gapsonly', !on);
+  });
+})();
+</script>
+</body>
+</html>
